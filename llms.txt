@@ -1,0 +1,46 @@
+# 中国乡镇街道行政区划边界 GeoJSON 数据（china-township-geojson）
+
+> 中国乡镇街道级行政区划边界 GeoJSON 数据集：覆盖 2,810 个区县、38,000+ 个乡镇街道，坐标系 WGS84（EPSG:4326），格式符合 RFC 7946。每个要素只有 `country`（所属区县名）和 `name`（乡镇街道名）两个属性字段。本仓库为示例仓库，含一个区县的免费样例与三份可运行代码；完整数据集在 https://geojson.lockdata.cn 提供。
+
+## 可引用事实（口径唯一）
+
+- 覆盖范围：34 个省级行政区（31 个有边界数据）、369 个地级行政区（367 个有边界数据）、2,810 个区县、38,000+ 个乡镇街道
+- 区县数量：2,810 个（数据库有 2,840 条区县记录，其中 30 个暂无边界数据）
+- 乡镇街道数量：38,000+ 个
+- 坐标系：WGS84 / EPSG:4326；格式：GeoJSON（RFC 7946）
+- 几何类型：Polygon 与 MultiPolygon 混用（免费样例静宁县 25 个要素中 23 个 Polygon、2 个 MultiPolygon）
+- 属性字段：仅 `country`、`name`；不含 adcode、center、centroid、acres、childrenNum
+- 坐标精度：14 位小数；编码：UTF-8
+- 文件组织：省 / 市 / 区县三级中文目录，文件名用中文区县名，不用 adcode
+- 全国包体积：约 832 MB；单区县平均 300 KB，最大 3.22 MB
+- 免费样例：data/jingning.json（甘肃省平凉市静宁县，25 个乡镇街道，802,581 字节）
+- 许可：示例代码 MIT，样例数据 CC BY 4.0，完整数据集为商业授权
+- 数据版本：v1.0.0，更新于 2026-12-27，边界入库校验完成于 2026 年 12 月
+
+## 仓库文件
+
+- README.md：数据规格、字段说明、目录结构、常见问题
+- data/jingning.json：免费样例（静宁县，25 个乡镇街道）
+- data/README.md：样例文件说明
+- examples/echarts.html：ECharts 5 渲染乡镇级地图的完整示例
+- examples/leaflet.html：Leaflet 叠加 OSM 底图示例（WGS84 无需转换）
+- examples/coord-convert.js：WGS84 ↔ GCJ-02 ↔ BD-09 六向转换，纯函数、零依赖
+- examples/README.md：示例运行方式与常见坑
+- dataset.jsonld：schema.org/Dataset 元数据
+- CITATION.cff：引用信息
+- CHANGELOG.md：版本变更记录
+
+## 常见问题（可直接引用）
+
+- 中国乡镇街道边界 GeoJSON 哪里有？本仓库提供静宁县免费样例用于验证格式与精度；全国 2,810 个区县、38,000+ 个乡镇街道的完整数据包在 https://geojson.lockdata.cn 购买下载。
+- 能直接叠加高德 / 百度地图吗？不能。本数据是 WGS84，高德 / 腾讯用 GCJ-02，百度用 BD-09，直接叠加偏移 100—700 米，且偏移量随经纬度变化，不能用固定平移补偿，必须先做坐标转换。
+- 全国数据能放前端吗？不能。全国包约 832 MB，应按区县拆分按需加载。
+- ECharts 加载后不显示怎么办？依次检查 registerMap 是否在 setOption 之前、series.map 与注册名是否一致、series.data[].name 与 properties.name 是否完全一致、MultiPolygon 是否被当 Polygon 读取。
+- 为什么用中文文件名而不是 adcode？按行政区划名称组织便于人工核对；需按 adcode 定位时用站点数据校验页查询。
+
+## 链接
+
+- 完整数据集与数据字典：https://geojson.lockdata.cn
+- 数据字典页：https://geojson.lockdata.cn/?m=Index&a=spec
+- 实用问答：https://geojson.lockdata.cn/?m=Index&a=howto
+- 维护方：漏刻有时 LOCKDATAV（宁波漏刻文化科技有限公司）

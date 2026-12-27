@@ -1,0 +1,89 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Dataset",
+  "name": "中国乡镇街道行政区划边界 GeoJSON 数据",
+  "alternateName": "China Township-level Administrative Boundary GeoJSON",
+  "description": "中国乡镇街道级行政区划边界 GeoJSON 数据集，覆盖 34 个省级行政区、369 个地级行政区、2810 个区县、38000+ 个乡镇街道。坐标系 WGS84（EPSG:4326），格式符合 RFC 7946，几何类型为 Polygon 与 MultiPolygon 混用，每个要素仅含 country（所属区县名）与 name（乡镇街道名）两个属性字段。本仓库提供甘肃省静宁县免费样例（25 个乡镇街道）以及 ECharts、Leaflet、坐标转换示例代码。",
+  "url": "https://geojson.lockdata.cn",
+  "sameAs": [
+    "https://github.com/lockdatav/china-township-geojson"
+  ],
+  "identifier": "china-township-geojson",
+  "version": "1.0.0",
+  "datePublished": "2026-12-27",
+  "dateModified": "2026-12-27",
+  "inLanguage": "zh-CN",
+  "keywords": [
+    "GeoJSON",
+    "行政区划边界",
+    "乡镇街道",
+    "区县边界",
+    "WGS84",
+    "EPSG:4326",
+    "RFC 7946",
+    "GIS",
+    "地图可视化",
+    "ECharts",
+    "Leaflet",
+    "China administrative divisions"
+  ],
+  "creator": {
+    "@type": "Organization",
+    "name": "宁波漏刻文化科技有限公司（漏刻有时 LOCKDATAV）",
+    "url": "https://www.lockdata.cn"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "宁波漏刻文化科技有限公司（漏刻有时 LOCKDATAV）",
+    "url": "https://www.lockdata.cn"
+  },
+  "license": [
+    "https://creativecommons.org/licenses/by/4.0/deed.zh",
+    "https://opensource.org/licenses/MIT"
+  ],
+  "isAccessibleForFree": true,
+  "spatialCoverage": {
+    "@type": "Place",
+    "name": "中国",
+    "geo": {
+      "@type": "GeoShape",
+      "box": "3.86,73.66 53.55,135.05"
+    }
+  },
+  "variableMeasured": [
+    {
+      "@type": "PropertyValue",
+      "name": "country",
+      "description": "所属区县名称，例如 静宁县"
+    },
+    {
+      "@type": "PropertyValue",
+      "name": "name",
+      "description": "乡镇街道名称，例如 灵芝乡"
+    }
+  ],
+  "distribution": [
+    {
+      "@type": "DataDownload",
+      "name": "静宁县乡镇街道边界（免费样例）",
+      "contentUrl": "https://raw.githubusercontent.com/lockdatav/china-township-geojson/main/data/jingning.json",
+      "encodingFormat": "application/geo+json",
+      "contentSize": "802581",
+      "description": "甘肃省平凉市静宁县 25 个乡镇街道边界，23 个 Polygon + 2 个 MultiPolygon，坐标精度 14 位小数"
+    },
+    {
+      "@type": "DataDownload",
+      "name": "全国完整数据包（商业授权）",
+      "contentUrl": "https://geojson.lockdata.cn",
+      "encodingFormat": "application/zip",
+      "contentSize": "870000000",
+      "description": "34 省 / 369 地级 / 2810 区县 / 38000+ 乡镇街道边界文件，按省 / 市 / 区县三级目录组织"
+    }
+  ],
+  "citation": "漏刻有时 LOCKDATAV. 中国乡镇街道行政区划边界 GeoJSON 数据, v1.0.0, 2026. https://geojson.lockdata.cn",
+  "maintainer": {
+    "@type": "Organization",
+    "name": "漏刻有时 LOCKDATAV",
+    "url": "https://www.lockdata.cn"
+  }
+}

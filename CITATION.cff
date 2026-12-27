@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "引用本数据集时请使用以下信息。"
+type: dataset
+title: "中国乡镇街道行政区划边界 GeoJSON 数据"
+version: 1.0.0
+date-released: 2026-12-27
+license: CC-BY-4.0
+url: "https://geojson.lockdata.cn"
+repository-code: "https://github.com/lockdatav/china-township-geojson"
+abstract: "中国乡镇街道级行政区划边界 GeoJSON 数据集，覆盖 34 个省级行政区、369 个地级行政区、2810 个区县、38000+ 个乡镇街道。坐标系 WGS84（EPSG:4326），格式符合 RFC 7946，要素仅含 country 与 name 两个属性字段。"
+keywords:
+  - GeoJSON
+  - 行政区划边界
+  - 乡镇街道
+  - WGS84
+  - RFC 7946
+  - GIS
+authors:
+  - name: "宁波漏刻文化科技有限公司（漏刻有时 LOCKDATAV）"
+    website: "https://www.lockdata.cn"
+preferred-citation:
+  type: dataset
+  title: "中国乡镇街道行政区划边界 GeoJSON 数据"
+  year: 2026
+  version: 1.0.0
+  publisher:
+    name: "宁波漏刻文化科技有限公司"
+  url: "https://geojson.lockdata.cn"
