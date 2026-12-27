@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leaflet 加载乡镇街道边界 · 静宁县 25 个乡镇街道示例</title>
+<meta name="description" content="用 Leaflet 加载中国乡镇街道级行政区划边界 GeoJSON 的完整示例，WGS84 坐标系可直接叠加 OSM 底图，数据来自 geojson.lockdata.cn。">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root {
+    --blue: #2563EB;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --line: #E2E8F0;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font: 15px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--line);
+    background: #fff;
+    flex: none;
+  }
+  header h1 { margin: 0 0 6px; font-size: 18px; font-weight: 600; }
+  header p { margin: 0; font-size: 13px; color: var(--muted); }
+  header code {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #F1F5F9;
+    font-size: 12px;
+    color: #1E3A8A;
+  }
+  #map { flex: 1; min-height: 420px; }
+  .panel {
+    position: absolute;
+    top: 92px;
+    right: 16px;
+    z-index: 500;
+    width: 232px;
+    padding: 14px 16px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, .08);
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .panel h2 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .panel ul { margin: 0; padding-left: 16px; color: var(--muted); }
+  .panel li { margin-bottom: 4px; }
+  .panel li b { color: var(--ink); }
+  .panel a { color: var(--blue); text-decoration: none; }
+  .panel a:hover { text-decoration: underline; }
+  .err {
+    margin: 24px;
+    padding: 16px 18px;
+    border-left: 3px solid #DC2626;
+    background: #FEF2F2;
+    color: #991B1B;
+    border-radius: 0 6px 6px 0;
+  }
+  .err code {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 8px;
+    background: #fff;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+  @media (max-width: 720px) {
+    .panel { position: static; width: auto; margin: 12px; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Leaflet 加载乡镇街道边界 · 静宁县</h1>
+  <p>数据源 <code>data/jingning.json</code> · 25 个乡镇街道 · WGS84 可直接叠加 OSM 底图</p>
+</header>
+
+<div id="map"></div>
+
+<div class="panel">
+  <h2>这个示例演示了什么</h2>
+  <ul>
+    <li>用 <b>L.geoJSON</b> 直接加载 FeatureCollection</li>
+    <li>WGS84 数据与 OSM 底图<b>无需转换</b>即可吻合</li>
+    <li>用 <b>fitBounds</b> 自动缩放到数据范围</li>
+    <li>点击乡镇弹出名称，悬停高亮</li>
+  </ul>
+  <p style="margin:10px 0 0;color:#64748B">
+    换成高德 / 腾讯 / 百度底图需先转 GCJ-02 或 BD-09，见
+    <a href="coord-convert.js">coord-convert.js</a>。
+  </p>
+  <p style="margin:8px 0 0;color:#64748B">
+    全国数据见 <a href="https://geojson.lockdata.cn" target="_blank" rel="noopener">geojson.lockdata.cn</a>
+  </p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function () {
+  var map = L.map('map', { zoomControl: true }).setView([35.52, 105.73], 9);
+
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 18,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+
+  var baseStyle = {
+    color: '#2563EB',
+    weight: 1.5,
+    fillColor: '#93C5FD',
+    fillOpacity: 0.35
+  };
+  var hoverStyle = {
+    color: '#1E3A8A',
+    weight: 2.5,
+    fillColor: '#3B82F6',
+    fillOpacity: 0.65
+  };
+
+  fetch('../data/jingning.json')
+    .then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(function (geojson) {
+      var layer = L.geoJSON(geojson, {
+        style: function () { return baseStyle; },
+        onEachFeature: function (feature, lyr) {
+          var name = feature.properties.name;
+          var county = feature.properties.country;
+          var geomType = feature.geometry.type;
+
+          lyr.bindPopup(
+            '<b>' + name + '</b><br>' +
+            '所属区县：' + county + '<br>' +
+            '几何类型：' + geomType
+          );
+
+          lyr.on('mouseover', function () { lyr.setStyle(hoverStyle); lyr.bringToFront(); });
+          lyr.on('mouseout', function () { lyr.setStyle(baseStyle); });
+        }
+      }).addTo(map);
+
+      // 自动缩放到数据实际范围
+      map.fitBounds(layer.getBounds(), { padding: [24, 24] });
+
+      // 控制台打印一份统计，方便核对
+      var types = {};
+      geojson.features.forEach(function (f) {
+        types[f.geometry.type] = (types[f.geometry.type] || 0) + 1;
+      });
+      console.log('要素总数：' + geojson.features.length, types);
+    })
+    .catch(function (err) {
+      var hint = location.protocol === 'file:'
+        ? '请在本目录执行 python -m http.server 8000，再访问 http://localhost:8000/examples/leaflet.html'
+        : '请确认 data/jingning.json 存在于仓库根目录的 data/ 下';
+      document.getElementById('map').innerHTML =
+        '<div class="err"><strong>数据加载失败：' + err.message + '</strong><br><code>' + hint + '</code></div>';
+    });
+})();
+</script>
+</body>
+</html>
