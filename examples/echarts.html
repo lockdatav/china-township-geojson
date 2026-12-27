@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECharts 渲染乡镇街道边界 · 静宁县 25 个乡镇街道示例</title>
+<meta name="description" content="用 ECharts 加载中国乡镇街道级行政区划边界 GeoJSON 的完整示例，数据来自 geojson.lockdata.cn，WGS84 坐标系。">
+<style>
+  :root {
+    --blue: #2563EB;
+    --blue-dark: #1E3A8A;
+    --ink: #0F172A;
+    --muted: #64748B;
+    --line: #E2E8F0;
+    --bg: #F8FAFC;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 15px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+  }
+  header {
+    padding: 20px 24px;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+  }
+  header h1 {
+    margin: 0 0 6px;
+    font-size: 19px;
+    font-weight: 600;
+  }
+  header p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  header code {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #F1F5F9;
+    font-size: 12px;
+    color: var(--blue-dark);
+  }
+  .stage {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 1px;
+    background: var(--line);
+    min-height: calc(100vh - 96px);
+  }
+  #map {
+    background: #fff;
+    min-height: 520px;
+  }
+  aside {
+    padding: 20px;
+    background: #fff;
+    overflow-y: auto;
+  }
+  aside h2 {
+    margin: 0 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  aside ul {
+    margin: 0 0 20px;
+    padding-left: 18px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  aside li { margin-bottom: 6px; }
+  aside li b { color: var(--ink); font-weight: 600; }
+  .tag {
+    display: inline-block;
+    padding: 1px 8px;
+    margin: 0 4px 6px 0;
+    border-radius: 999px;
+    background: #EFF6FF;
+    color: var(--blue);
+    font-size: 12px;
+  }
+  .err {
+    margin: 24px;
+    padding: 16px 18px;
+    border-left: 3px solid #DC2626;
+    background: #FEF2F2;
+    color: #991B1B;
+    font-size: 14px;
+    border-radius: 0 6px 6px 0;
+  }
+  .err code {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 8px;
+    background: #fff;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+  @media (max-width: 900px) {
+    .stage { grid-template-columns: 1fr; }
+    aside { border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ECharts 渲染乡镇街道边界 · 静宁县</h1>
+  <p>数据源 <code>data/jingning.json</code> · 25 个乡镇街道 · WGS84 坐标系 · 来自 geojson.lockdata.cn</p>
+</header>
+
+<div class="stage">
+  <div id="map"></div>
+  <aside>
+    <h2>这个示例演示了什么</h2>
+    <ul>
+      <li>用 <b>fetch</b> 读取区县 GeoJSON 文件</li>
+      <li>用 <b>echarts.registerMap</b> 注册地图（必须在 setOption 之前）</li>
+      <li>用 <b>properties.name</b> 作为区域名，series.data 的 name 必须与它完全一致</li>
+      <li>用 <b>visualMap</b> 按数值着色</li>
+    </ul>
+
+    <h2>数据事实</h2>
+    <ul>
+      <li>属性字段只有 <b>country</b> 与 <b>name</b> 两个</li>
+      <li>几何类型 <b>Polygon 与 MultiPolygon 混用</b>（本县 23 : 2）</li>
+      <li>坐标顺序 <b>[经度, 纬度]</b>，14 位小数</li>
+    </ul>
+
+    <h2>右侧数值说明</h2>
+    <p style="font-size:13px;color:#64748B;margin:0 0 20px">
+      图中的数值是演示用的随机数，不是真实统计指标。实际项目中请把
+      <code>value</code> 换成你自己的数据，用乡镇名称做关联键。
+    </p>
+
+    <h2>完整数据</h2>
+    <span class="tag">2,810 个区县</span>
+    <span class="tag">38,000+ 个乡镇街道</span>
+    <p style="font-size:13px;color:#64748B;margin:12px 0 0">
+      全国完整数据包见
+      <a href="https://geojson.lockdata.cn" target="_blank" rel="noopener">geojson.lockdata.cn</a>
+    </p>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script>
+(function () {
+  var el = document.getElementById('map');
+
+  function fail(msg, hint) {
+    el.innerHTML =
+      '<div class="err"><strong>' + msg + '</strong>' +
+      (hint ? '<br><code>' + hint + '</code>' : '') + '</div>';
+  }
+
+  fetch('../data/jingning.json')
+    .then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    })
+    .then(function (geojson) {
+      // 1. 注册地图。名字自己定，但下面 series.map 必须与之一致
+      echarts.registerMap('jingning', geojson);
+
+      var chart = echarts.init(el);
+
+      // 2. 造演示数据。真实项目里把 value 换成你的业务指标
+      var data = geojson.features.map(function (f) {
+        return {
+          name: f.properties.name,
+          value: Math.round(20 + Math.random() * 80)
+        };
+      });
+
+      chart.setOption({
+        tooltip: {
+          trigger: 'item',
+          formatter: function (p) {
+            return '<b>' + p.name + '</b><br>演示值：' + p.value;
+          }
+        },
+        visualMap: {
+          min: 20,
+          max: 100,
+          left: 20,
+          bottom: 20,
+          text: ['高', '低'],
+          calculable: true,
+          inRange: {
+            color: ['#DBEAFE', '#93C5FD', '#3B82F6', '#1E3A8A']
+          },
+          textStyle: { color: '#475569', fontSize: 12 }
+        },
+        series: [{
+          type: 'map',
+          map: 'jingning',
+          roam: true,
+          zoom: 1.15,
+          // 关键：从 properties 里取哪个字段作为区域名，默认就是 name
+          nameProperty: 'name',
+          label: {
+            show: true,
+            fontSize: 11,
+            color: '#1E3A8A',
+            formatter: function (p) { return p.name; }
+          },
+          itemStyle: {
+            borderColor: '#fff',
+            borderWidth: 1.2,
+            areaColor: '#F0F4FF'
+          },
+          emphasis: {
+            label: { show: true, fontWeight: 'bold', color: '#fff' },
+            itemStyle: { areaColor: '#2563EB', borderColor: '#1E3A8A' }
+          },
+          data: data
+        }]
+      });
+
+      window.addEventListener('resize', function () { chart.resize(); });
+    })
+    .catch(function (err) {
+      if (location.protocol === 'file:') {
+        fail(
+          '不能直接用 file:// 打开本页面，浏览器会拦截本地 JSON 请求。',
+          '请在本目录执行 python -m http.server 8000，再访问 http://localhost:8000/examples/echarts.html'
+        );
+      } else {
+        fail('数据加载失败：' + err.message, '请确认 data/jingning.json 存在于仓库根目录的 data/ 下');
+      }
+    });
+})();
+</script>
+</body>
+</html>
