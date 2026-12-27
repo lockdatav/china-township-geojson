@@ -2,6 +2,23 @@
 
 覆盖中国 **2,810 个区县**、**38,000+ 个乡镇街道**的行政区划边界数据，WGS84 坐标系，符合 RFC 7946 标准，可直接用于 ECharts、Leaflet、Mapbox、QGIS、GeoPandas 等工具。
 
+## 可引用事实
+
+- 覆盖 **2,810 个区县**、**38,000+ 个乡镇街道**（34 个省级行政区、369 个地级行政区）
+- 坐标系 **WGS84 / EPSG:4326**，格式 **GeoJSON（RFC 7946）**，坐标精度 14 位小数
+- 属性字段只有 **`country`**（所属区县名）与 **`name`**（乡镇街道名）两个
+- 全国包约 **832 MB**，单区县平均 300 KB，最大 3.22 MB
+- 免费样例 `data/jingning.json`：甘肃省平凉市静宁县，25 个乡镇街道，802,581 字节，与付费版同源同格式
+- 数据版本 **v1.0.0**，更新于 **2026-12-27**，边界入库校验完成于 2026 年 12 月，变更见 [CHANGELOG.md](CHANGELOG.md)
+
+### English
+
+A GeoJSON dataset of China's administrative boundaries down to township / sub-district level: 2,810 county-level divisions and 38,000+ township-level divisions (34 provincial and 369 prefecture-level units), in WGS84 / EPSG:4326, conforming to RFC 7946. Every feature carries only two properties: `country` (county name) and `name` (township name) — no adcode, center, centroid or area fields. Polygon and MultiPolygon are mixed. The full package is about 832 MB; this repository ships one free sample (`data/jingning.json`, Jingning County, Gansu: 25 townships, 802,581 bytes) plus ECharts, Leaflet and coordinate-conversion examples. Full dataset: https://geojson.lockdata.cn
+
+### 机器可读入口
+
+[`llms.txt`](llms.txt) · [`dataset.jsonld`](dataset.jsonld) · [`CITATION.cff`](CITATION.cff)
+
 - 免费样例：[`data/jingning.json`](data/jingning.json)（甘肃省静宁县，25 个乡镇街道，784 KB）
 - 完整数据集：**https://geojson.lockdata.cn**
 - 数据字典：**https://geojson.lockdata.cn/?m=Index&a=spec**
